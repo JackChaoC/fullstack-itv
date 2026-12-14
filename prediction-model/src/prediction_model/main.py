@@ -3,17 +3,17 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from prediction_model.api.router import api_router
-from prediction_model.core.config import settings
-from prediction_model.services.prediction import PredictionService
+from prediction_model.dependencies.config import settings
+from prediction_model.services.prediction import load_or_train_model
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    service = PredictionService()
-    service.train()
-    app.state.prediction_service = service
-    yield
-    app.state.prediction_service = None
+    app.state.model_artifact = load_or_train_model()
+    try:
+        yield
+    finally:
+        app.state.model_artifact = None
 
 
 def create_app() -> FastAPI:

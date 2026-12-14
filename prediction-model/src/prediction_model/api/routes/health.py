@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from prediction_model.core.config import settings
+from prediction_model.dependencies.config import settings
 from prediction_model.schemas.health import HealthResponse
 
 router = APIRouter(tags=["Health"])
