@@ -7,7 +7,13 @@ authors = [
     { name = "Chiu Chan", email = "chenhongchao@hk01.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "fastapi[standard]>=0.168.0",
+    "numpy>=2.5.5",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+]
 
 [project.scripts]
 prediction-model = "prediction_model:main"
