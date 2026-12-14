@@ -1,0 +1,28 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+!example.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# Java / Maven / Gradle
+target/
+.gradle/
+
+# OS / IDE
+.DS_Store
+.idea/
+*.iml

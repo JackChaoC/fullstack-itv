@@ -4,13 +4,16 @@ from fastapi import FastAPI
 
 from prediction_model.api.router import api_router
 from prediction_model.core.config import settings
+from prediction_model.services.prediction import PredictionService
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup: model/resources initialization will live here
+    service = PredictionService()
+    service.train()
+    app.state.prediction_service = service
     yield
-    # Shutdown: cleanup resources if needed
+    app.state.prediction_service = None
 
 
 def create_app() -> FastAPI:
