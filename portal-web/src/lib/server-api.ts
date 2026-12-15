@@ -110,7 +110,7 @@ export async function getInitialHistoryServer(): Promise<EstimationRecord[]> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2500);
-    const res = await fetch(`${estimator.replace(/\/+$/, "")}/history`, {
+    const res = await fetch(`${estimator.replace(/\/+$/, "")}/api/estimator/history`, {
       cache: "no-store",
       signal: controller.signal,
     });
@@ -124,6 +124,83 @@ export async function getInitialHistoryServer(): Promise<EstimationRecord[]> {
   }
 }
 
+function normalizeMarketProperty(raw: Record<string, unknown>): MarketProperty {
+  const sqft = Number(raw.square_footage ?? raw.squareFootage ?? 0);
+  const price = Number(raw.price ?? 0);
+  const pps =
+    raw.price_per_sqft !== undefined
+      ? Number(raw.price_per_sqft)
+      : raw.pricePerSqft !== undefined
+      ? Number(raw.pricePerSqft)
+      : sqft > 0
+      ? price / sqft
+      : 0;
+  const id = raw.id as string | number;
+
+  return {
+    id,
+    property_name:
+      (raw.property_name as string | undefined) ??
+      (raw.propertyName as string | undefined) ??
+      `Property #${id}`,
+    square_footage: sqft,
+    bedrooms: Number(raw.bedrooms ?? 0),
+    bathrooms: Number(raw.bathrooms ?? 0),
+    year_built: Number(raw.year_built ?? raw.yearBuilt ?? 0),
+    lot_size: Number(raw.lot_size ?? raw.lotSize ?? 0),
+    distance_to_city_center: Number(
+      raw.distance_to_city_center ?? raw.distanceToCityCenter ?? 0
+    ),
+    school_rating: Number(raw.school_rating ?? raw.schoolRating ?? 0),
+    price,
+    price_per_sqft: Number(pps.toFixed(2)),
+  };
+}
+
+export function normalizeMarketProperties(raw: unknown): MarketProperty[] {
+  const list = Array.isArray(raw)
+    ? raw
+    : (raw as Record<string, unknown> | null)?.properties ??
+      (raw as Record<string, unknown> | null)?.items ??
+      (raw as Record<string, unknown> | null)?.data ??
+      [];
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    .map(normalizeMarketProperty);
+}
+
+export function normalizeMarketSummary(raw: unknown): MarketSummary | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const bedroomDist = r.bedroomDistribution as Record<string, number> | undefined;
+  const byBedrooms = Array.isArray(r.by_bedrooms)
+    ? (r.by_bedrooms as MarketSummary["by_bedrooms"])
+    : bedroomDist
+    ? Object.entries(bedroomDist).map(([beds, count]) => ({
+        bedrooms: Number(beds),
+        count: Number(count),
+        avg_price: 0,
+        avg_sqft: 0,
+        avg_price_per_sqft: 0,
+      }))
+    : undefined;
+
+  return {
+    total_properties: Number(r.total_properties ?? r.totalCount ?? 0),
+    avg_price: Number(r.avg_price ?? r.avgPrice ?? 0),
+    median_price: Number(r.median_price ?? r.medianPrice ?? 0),
+    min_price: Number(r.min_price ?? r.minPrice ?? 0),
+    max_price: Number(r.max_price ?? r.maxPrice ?? 0),
+    avg_sqft: Number(r.avg_sqft ?? r.avgSquareFootage ?? 0),
+    avg_price_per_sqft: Number(r.avg_price_per_sqft ?? r.avgPricePerSqft ?? 0),
+    avg_school_rating: Number(r.avg_school_rating ?? r.avgSchoolRating ?? 0),
+    by_bedrooms: byBedrooms,
+    by_school_rating: r.by_school_rating as MarketSummary["by_school_rating"],
+    by_decade: r.by_decade as MarketSummary["by_decade"],
+  };
+}
+
 export async function getInitialMarketDataServer(): Promise<{
   summary: MarketSummary | null;
   properties: MarketProperty[];
@@ -135,7 +212,7 @@ export async function getInitialMarketDataServer(): Promise<{
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 2500);
-      const res = await fetch(`${base}${path}`, {
+      const res = await fetch(`${base}/api/market${path}`, {
         cache: "no-store",
         signal: controller.signal,
       });
@@ -152,13 +229,9 @@ export async function getInitialMarketDataServer(): Promise<{
     fetchJson("/properties"),
   ]);
 
-  const properties: MarketProperty[] = Array.isArray(propsRaw)
-    ? propsRaw
-    : propsRaw?.properties ?? propsRaw?.items ?? propsRaw?.data ?? [];
-
   return {
-    summary: summaryRaw as MarketSummary | null,
-    properties,
+    summary: normalizeMarketSummary(summaryRaw),
+    properties: normalizeMarketProperties(propsRaw),
   };
 }
 

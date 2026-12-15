@@ -34,26 +34,35 @@ export function WhatIfTool() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            baseline: BASELINE_FEATURES,
-            adjusted: debounced,
-            ...debounced,
+            baseProperty: BASELINE_FEATURES,
+            scenarios: [
+              {
+                label: "Adjusted Scenario",
+                ...debounced,
+              },
+            ],
           }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data.detail || data.error || `HTTP ${res.status}`);
+          throw new Error(data.message || data.detail || data.error || `HTTP ${res.status}`);
         }
         if (!active) return;
 
+        const firstScenario = Array.isArray(data.scenarios) ? data.scenarios[0] : null;
         const baseline = Number(
-          data.baseline_price ?? data.base_price ?? data.predicted_price ?? 0
+          data.basePredictedPrice ?? data.baseline_price ?? data.base_price ?? data.predicted_price ?? 0
         );
         const adjusted = Number(
-          data.adjusted_price ?? data.new_price ?? data.predicted_price ?? baseline
+          firstScenario?.predictedPrice ?? data.adjusted_price ?? data.new_price ?? data.predicted_price ?? baseline
         );
-        const diff = Number(data.price_difference ?? adjusted - baseline);
+        const diff = Number(
+          firstScenario?.priceDelta ?? data.price_difference ?? adjusted - baseline
+        );
         const pct =
-          data.percent_change !== undefined
+          firstScenario?.percentageDelta !== undefined
+            ? Number(firstScenario.percentageDelta)
+            : data.percent_change !== undefined
             ? Number(data.percent_change)
             : baseline > 0
             ? (diff / baseline) * 100

@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowDown,
   ArrowDownUp,
+  ArrowUp,
   BarChart3,
   ChevronLeft,
   ChevronRight,
@@ -15,6 +17,7 @@ import {
 import { jsPDF } from "jspdf";
 import { useDebounce } from "@/hooks/useDebounce";
 import { formatCurrency, formatCurrencyExact, formatNumber } from "@/lib/format";
+import { normalizeMarketProperties, normalizeMarketSummary } from "@/lib/server-api";
 import {
   BedroomDistributionChart,
   PriceVsSqftScatterPlot,
@@ -44,6 +47,7 @@ const DEFAULT_FILTERS: MarketFilters = {
 };
 
 type SortField =
+  | "id"
   | "price"
   | "square_footage"
   | "bedrooms"
@@ -55,15 +59,12 @@ type SortField =
 function buildFilterQuery(filters: MarketFilters): string {
   const params = new URLSearchParams();
   if (filters.bedrooms) params.set("bedrooms", filters.bedrooms);
-  if (filters.minPrice) params.set("min_price", filters.minPrice);
-  if (filters.maxPrice) params.set("max_price", filters.maxPrice);
-  if (filters.minSqft) params.set("min_sqft", filters.minSqft);
-  if (filters.maxSqft) params.set("max_sqft", filters.maxSqft);
+  if (filters.minPrice) params.set("minPrice", filters.minPrice);
+  if (filters.maxPrice) params.set("maxPrice", filters.maxPrice);
+  if (filters.minSqft) params.set("minSqft", filters.minSqft);
+  if (filters.maxSqft) params.set("maxSqft", filters.maxSqft);
   if (filters.minSchoolRating)
-    params.set("min_school_rating", filters.minSchoolRating);
-  if (filters.maxSchoolRating)
-    params.set("max_school_rating", filters.maxSchoolRating);
-  if (filters.search.trim()) params.set("search", filters.search.trim());
+    params.set("minSchoolRating", filters.minSchoolRating);
   const qs = params.toString();
   return qs ? `?${qs}` : "";
 }
@@ -104,14 +105,11 @@ export function MarketDashboard({
       }
 
       const propsData = await propsRes.json();
-      const list: MarketProperty[] = Array.isArray(propsData)
-        ? propsData
-        : propsData?.properties ?? propsData?.items ?? propsData?.data ?? [];
-      setProperties(list);
+      setProperties(normalizeMarketProperties(propsData));
 
       if (sumRes.ok) {
-        const sumData = (await sumRes.json()) as MarketSummary;
-        setSummary(sumData);
+        const sumData = await sumRes.json();
+        setSummary(normalizeMarketSummary(sumData));
       }
       setPage(1);
     } catch (err) {
@@ -168,6 +166,9 @@ export function MarketDashboard({
 
     return [...filtered].sort((a, b) => {
       const getVal = (item: MarketProperty) => {
+        if (sortField === "id") {
+          return Number(item.id ?? 0);
+        }
         if (sortField === "price_per_sqft") {
           return (
             item.price_per_sqft ??
@@ -590,24 +591,24 @@ export function MarketDashboard({
           <table className="min-w-full divide-y divide-slate-200 text-sm">
             <thead className="bg-slate-50">
               <tr>
-                <th
-                  scope="col"
-                  className="px-4 py-2.5 text-left text-xs font-semibold text-slate-600"
-                >
-                  Property
-                </th>
                 {(
                   [
-                    ["price", "Price"],
-                    ["price_per_sqft", "$/SqFt"],
-                    ["square_footage", "Sq Ft"],
-                    ["bedrooms", "Beds"],
-                    ["bathrooms", "Baths"],
-                    ["year_built", "Year"],
-                    ["school_rating", "School"],
-                  ] as [SortField, string][]
-                ).map(([field, label]) => {
+                    ["id", "Property", "Property ID and listing label (click to sort)", "left"],
+                    ["price", "Price", "Listed sale price in USD (click to sort)", "right"],
+                    ["price_per_sqft", "$/SqFt", "Price per square foot: Price ÷ Living Area (click to sort)", "right"],
+                    ["square_footage", "Sq Ft", "Interior living area in square feet (click to sort)", "right"],
+                    ["bedrooms", "Beds", "Total number of bedrooms (click to sort)", "right"],
+                    ["bathrooms", "Baths", "Total number of bathrooms (click to sort)", "right"],
+                    ["year_built", "Year", "Year the property was built (click to sort)", "right"],
+                    ["school_rating", "School", "Nearby school district rating out of 10 (click to sort)", "right"],
+                  ] as [SortField, string, string, "left" | "right"][]
+                ).map(([field, label, tooltip, align]) => {
                   const active = sortField === field;
+                  const sortLabel = active
+                    ? sortDir === "asc"
+                      ? "Ascending"
+                      : "Descending"
+                    : "Not sorted";
                   return (
                     <th
                       key={field}
@@ -619,17 +620,29 @@ export function MarketDashboard({
                             : "descending"
                           : "none"
                       }
-                      className="px-4 py-2.5 text-right text-xs font-semibold text-slate-600"
+                      className={`px-4 py-2.5 text-xs font-semibold text-slate-600 ${
+                        align === "left" ? "text-left" : "text-right"
+                      }`}
                     >
                       <button
                         type="button"
                         onClick={() => toggleSort(field)}
-                        className={`inline-flex items-center gap-1 hover:text-indigo-600 ${
+                        title={`${tooltip} — Current: ${sortLabel}`}
+                        aria-label={`${label}: ${tooltip}. Current sort: ${sortLabel}`}
+                        className={`inline-flex cursor-pointer items-center gap-1 hover:text-indigo-600 ${
                           active ? "text-indigo-700" : ""
                         }`}
                       >
                         <span>{label}</span>
-                        <ArrowDownUp className="h-3 w-3" aria-hidden="true" />
+                        {active ? (
+                          sortDir === "asc" ? (
+                            <ArrowUp className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                          ) : (
+                            <ArrowDown className="h-3.5 w-3.5 text-indigo-600" aria-hidden="true" />
+                          )
+                        ) : (
+                          <ArrowDownUp className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                        )}
                       </button>
                     </th>
                   );
