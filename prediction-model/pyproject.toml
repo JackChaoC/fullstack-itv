@@ -18,7 +18,7 @@ dependencies = [
 [project.scripts]
 prediction-model = "prediction_model.main:main"
 predict-test = "prediction_model.cmd.test_prediction_cmd:run_test_predictions"
-train-test-eval = "prediction_model.cmd.train_test_eval:main"
+train-test-eval = "prediction_model.cmd.train_test_eval_cmd:main"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]

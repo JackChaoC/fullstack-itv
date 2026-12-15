@@ -72,7 +72,7 @@ uv run prediction-model
 
 ### 接口与文档
 
-启动后可访问 Swagger UI：`http://127.0.0.1:8000/docs`
+启动后可访问 Swagger UI：`${host}/docs`
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
