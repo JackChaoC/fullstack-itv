@@ -1,3 +1,5 @@
+name: fullstack-interview-portal
+
 services:
   mysql:
     image: mysql:8.0.45
