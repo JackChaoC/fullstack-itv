@@ -1,5 +1,7 @@
 package com.portal.market.model;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -21,12 +23,22 @@ public record WhatIfRequest(
     public record ScenarioOverride(
             @NotBlank(message = "Scenario label is required")
             String label,
+            @JsonProperty("square_footage")
+            @JsonAlias("squareFootage")
             Double squareFootage,
             Integer bedrooms,
             Double bathrooms,
+            @JsonProperty("year_built")
+            @JsonAlias("yearBuilt")
             Integer yearBuilt,
+            @JsonProperty("lot_size")
+            @JsonAlias("lotSize")
             Double lotSize,
+            @JsonProperty("distance_to_city_center")
+            @JsonAlias("distanceToCityCenter")
             Double distanceToCityCenter,
+            @JsonProperty("school_rating")
+            @JsonAlias("schoolRating")
             Double schoolRating
     ) {
         public HouseFeaturesDto applyTo(HouseFeaturesDto base) {
