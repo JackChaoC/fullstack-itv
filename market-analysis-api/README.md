@@ -15,7 +15,7 @@ Java 21 + Spring Boot 3.4.4 backend for housing market analysis, dataset filteri
 Copy `example.env` to `.env` if needed:
 
 ```bash
-PORT=8080
+PORT=3001
 ML_MODEL_URL=http://localhost:3003
 CORS_ALLOWED_ORIGINS=*
 ```
@@ -40,5 +40,5 @@ All `GET /api/market/properties` and `GET /api/market/summary` responses include
 
 ```bash
 docker build -t market-analysis-api .
-docker run -p 8080:8080 -e ML_MODEL_URL=http://host.docker.internal:3003 market-analysis-api
+docker run -p 3001:3001 -e ML_MODEL_URL=http://host.docker.internal:3003 market-analysis-api
 ```

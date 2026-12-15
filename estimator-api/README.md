@@ -12,7 +12,7 @@ cp example.env .env
 Default `.env` values:
 
 ```env
-PORT=8001
+PORT=3002
 HOST=0.0.0.0
 ML_MODEL_URL=http://localhost:3003
 ```
@@ -33,10 +33,10 @@ uv run estimator-api
 Or with hot reload for development:
 
 ```bash
-uv run fastapi dev src/estimator_api/main.py --port 8001
+uv run fastapi dev src/estimator_api/main.py --port 3002
 ```
 
-Swagger UI: `http://localhost:8001/docs`
+Swagger UI: `http://localhost:3002/docs`
 
 ## 3. Endpoints
 
@@ -62,5 +62,5 @@ uv run pytest
 ```bash
 cd estimator-api
 docker build -t estimator-api:latest .
-docker run --rm -p 8001:8001 -e ML_MODEL_URL=http://prediction-model:3003 estimator-api:latest
+docker run --rm -p 3002:3002 -e ML_MODEL_URL=http://prediction-model:3003 estimator-api:latest
 ```

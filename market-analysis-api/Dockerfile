@@ -18,8 +18,8 @@ RUN chown appuser:appgroup app.jar
 
 USER appuser
 
-EXPOSE 8080
-ENV PORT=8080
+EXPOSE 3001
+ENV PORT=3001
 ENV ML_MODEL_URL=http://prediction-model:3003
 
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]

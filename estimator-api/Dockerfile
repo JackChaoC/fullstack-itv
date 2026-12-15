@@ -18,6 +18,6 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
-EXPOSE 8001
+EXPOSE 3002
 
-CMD ["uvicorn", "estimator_api.main:app", "--host", "0.0.0.0", "--port", "8001"]
+CMD ["uvicorn", "estimator_api.main:app", "--host", "0.0.0.0", "--port", "3002"]

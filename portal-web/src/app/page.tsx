@@ -245,7 +245,7 @@ export default async function PortalHomePage() {
                 </span>
               </div>
               <p className="text-sm font-semibold text-slate-900">portal-web</p>
-              <p className="mt-1 font-mono text-xs text-slate-600">Port 3000</p>
+              <p className="mt-1 font-mono text-xs text-slate-600">Port 8000</p>
               <p className="mt-2 text-xs text-slate-600">
                 Next.js App Router, RSC, API Proxy Routes
               </p>
@@ -261,7 +261,7 @@ export default async function PortalHomePage() {
               <p className="text-sm font-semibold text-slate-900">
                 estimator &amp; market
               </p>
-              <p className="mt-1 font-mono text-xs text-slate-600">Ports 8001 / 8080</p>
+              <p className="mt-1 font-mono text-xs text-slate-600">Ports 3002 / 3001</p>
               <p className="mt-2 text-xs text-slate-600">
                 Valuations, History, Segments, CSV Export
               </p>

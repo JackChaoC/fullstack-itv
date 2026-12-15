@@ -27,13 +27,13 @@ Unified Next.js App Router frontend & Backend-for-Frontend (BFF) proxy for the R
 Copy `example.env` to `.env` and adjust as needed:
 
 ```env
-ESTIMATOR_API_URL=http://localhost:8001
-MARKET_API_URL=http://localhost:8080
+ESTIMATOR_API_URL=http://localhost:3002
+MARKET_API_URL=http://localhost:3001
 ML_MODEL_URL=http://localhost:3003
 NEXT_PUBLIC_APP_NAME=PropVal Real Estate Portal
 ```
 
-In Docker Compose, set `ESTIMATOR_API_URL=http://estimator-api:8001`, `MARKET_API_URL=http://market-analysis-api:8080`, and `ML_MODEL_URL=http://prediction-model:3003`. Browser clients always call same-origin `/api/estimator/*` and `/api/market/*`.
+In Docker Compose, set `ESTIMATOR_API_URL=http://estimator-api:3002`, `MARKET_API_URL=http://market-analysis-api:3001`, and `ML_MODEL_URL=http://prediction-model:3003`. Browser clients always call same-origin `/api/estimator/*` and `/api/market/*`.
 
 ## Local Development
 
@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:8000](http://localhost:8000).
 
 ## Production Build & Verification
 
@@ -58,9 +58,9 @@ Multi-stage `node:24-alpine` build using Next.js `output: "standalone"`:
 
 ```bash
 docker build -t propval-portal-web .
-docker run -p 3000:3000 \
-  -e ESTIMATOR_API_URL=http://host.docker.internal:8001 \
-  -e MARKET_API_URL=http://host.docker.internal:8080 \
+docker run -p 8000:8000 \
+  -e ESTIMATOR_API_URL=http://host.docker.internal:3002 \
+  -e MARKET_API_URL=http://host.docker.internal:3001 \
   -e ML_MODEL_URL=http://host.docker.internal:3003 \
   propval-portal-web
 ```

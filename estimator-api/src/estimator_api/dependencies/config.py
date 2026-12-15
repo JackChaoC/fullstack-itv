@@ -17,7 +17,7 @@ class Settings:
     version: str = "0.1.0"
     api_prefix: str = ""
     host: str = os.getenv("HOST", "0.0.0.0")
-    port: int = int(os.getenv("PORT", "8001"))
+    port: int = int(os.getenv("PORT", "3002"))
     ml_model_url: str = os.getenv("ML_MODEL_URL", "http://localhost:3003").rstrip("/")
     ml_timeout_seconds: float = float(os.getenv("ML_TIMEOUT_SECONDS", "10.0"))
     cors_origins: tuple[str, ...] = _parse_cors_origins(os.getenv("CORS_ORIGINS", "*"))

@@ -9,8 +9,8 @@ import type {
 
 export function getBackendUrls() {
   return {
-    estimator: process.env.ESTIMATOR_API_URL || "http://localhost:8001",
-    market: process.env.MARKET_API_URL || "http://localhost:8080",
+    estimator: process.env.ESTIMATOR_API_URL || "http://localhost:3002",
+    market: process.env.MARKET_API_URL || "http://localhost:3001",
     mlModel: process.env.ML_MODEL_URL || "http://localhost:3003",
   };
 }

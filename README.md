@@ -5,12 +5,12 @@
 ## 架构概览
 
 ```text
-Browser (http://localhost:3000)
+Browser (http://localhost:8000)
    │
    ▼
-portal-web (Next.js App Router, :3000)
-   ├── /api/estimator/* ──▶ estimator-api (Python FastAPI, :8001) ──▶ prediction-model (:3003)
-   └── /api/market/*    ──▶ market-analysis-api (Java 21 Spring Boot, :8080) ──▶ prediction-model (:3003)
+portal-web (Next.js App Router, :8000)
+   ├── /api/estimator/* ──▶ estimator-api (Python FastAPI, :3002) ──▶ prediction-model (:3003)
+   └── /api/market/*    ──▶ market-analysis-api (Java 21 Spring Boot, :3001) ──▶ prediction-model (:3003)
 ```
 
 ---
@@ -41,7 +41,7 @@ docker compose down
 
 ### 1. `portal-web` — 统一 Next.js 门户平台（前端）
 - **技术栈**：Next.js (App Router)、TypeScript、Tailwind CSS
-- **访问地址**：`http://localhost:3000`
+- **访问地址**：`http://localhost:8000`
 - **页面路由**：
   - `/`：门户总览（系统架构、服务健康状态、ML 模型指标）
   - `/estimator`：App 1 — 房产估值计算器（表单校验、表格+图表结果、估值历史、多房源并排对比）
@@ -62,8 +62,8 @@ docker compose down
 
 ### 3. `estimator-api` — 房产估值计算器后端（Task 2 App 1，Python）
 - **技术栈**：Python 3.14、FastAPI、httpx、SQLite
-- **访问地址**：`http://localhost:8001`
-- **Swagger UI**：`http://localhost:8001/docs`
+- **访问地址**：`http://localhost:3002`
+- **Swagger UI**：`http://localhost:3002/docs`
 - **核心 Endpoints**：
   - `GET /health` — 服务及底层 ML 模型连通性检查
   - `GET /api/estimator/model-info` — 获取 ML 模型信息
@@ -74,7 +74,7 @@ docker compose down
 
 ### 4. `market-analysis-api` — 房产市场分析后端（Task 2 App 2，Java）
 - **技术栈**：Java 21、Spring Boot 3.4.4、Spring Cache
-- **访问地址**：`http://localhost:8080`
+- **访问地址**：`http://localhost:3001`
 - **核心 Endpoints**：
   - `GET /health` — 服务健康检查
   - `GET /api/market/properties` — 按价格、卧室数、面积、学区评分筛选与排序房产数据（支持缓存）

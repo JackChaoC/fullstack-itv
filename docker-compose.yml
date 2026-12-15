@@ -23,17 +23,17 @@ services:
       dockerfile: Dockerfile
     container_name: estimator-api
     ports:
-      - "8001:8001"
+      - "3002:3002"
     environment:
       - HOST=0.0.0.0
-      - PORT=8001
+      - PORT=3002
       - ML_MODEL_URL=http://prediction-model:3003
       - DB_PATH=/app/data/estimator.db
     depends_on:
       prediction-model:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3002/health')"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -46,15 +46,16 @@ services:
       dockerfile: Dockerfile
     container_name: market-analysis-api
     ports:
-      - "8080:8080"
+      - "3001:3001"
     environment:
-      - SERVER_PORT=8080
+      - SERVER_PORT=3001
+      - PORT=3001
       - ML_MODEL_URL=http://prediction-model:3003
     depends_on:
       prediction-model:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -67,12 +68,12 @@ services:
       dockerfile: Dockerfile
     container_name: portal-web
     ports:
-      - "3000:3000"
+      - "8000:8000"
     environment:
-      - PORT=3000
+      - PORT=8000
       - HOSTNAME=0.0.0.0
-      - ESTIMATOR_API_URL=http://estimator-api:8001
-      - MARKET_API_URL=http://market-analysis-api:8080
+      - ESTIMATOR_API_URL=http://estimator-api:3002
+      - MARKET_API_URL=http://market-analysis-api:3001
       - ML_MODEL_URL=http://prediction-model:3003
     depends_on:
       estimator-api:
