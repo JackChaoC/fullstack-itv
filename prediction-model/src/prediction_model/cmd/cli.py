@@ -2,9 +2,7 @@ import sys
 from pathlib import Path
 
 import pandas as pd
-import uvicorn
 
-from prediction_model.dependencies.config import settings
 from prediction_model.schemas.predict import HouseFeatures
 from prediction_model.services.prediction import (
     FEATURE_COLUMNS,
@@ -51,14 +49,6 @@ def run_test_predictions(test_path: Path | None = None) -> None:
     result = df[FEATURE_COLUMNS].copy()
     result["predicted_price"] = predictions
     print(result.to_string(index=False))
-
-
-def serve() -> None:
-    uvicorn.run(
-        "prediction_model.main:app",
-        host=settings.host,
-        port=settings.port,
-    )
 
 
 if __name__ == "__main__":
