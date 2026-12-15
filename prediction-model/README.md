@@ -64,10 +64,10 @@ uv sync
 uv run fastapi dev src/prediction_model/main.py
 ```
 
-- **生产模式**（关闭重载，允许外部访问）：
+- **生产模式**（从 `.env` 读取 `HOST`/`PORT` 启动，关闭重载，允许外部访问）：
 
 ```bash
-uv run fastapi run src/prediction_model/main.py --host 0.0.0.0 --port 8000
+uv run prediction-model
 ```
 
 ### 接口与文档

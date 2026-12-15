@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.scripts]
+prediction-model = "prediction_model.main:main"
 predict-test = "prediction_model.cmd.cli:run_test_predictions"
 
 [build-system]
