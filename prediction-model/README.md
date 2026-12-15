@@ -41,7 +41,7 @@ PORT=8000
 | --- | --- | --- | --- | --- | --- | --- |
 | 1550 | 3 | 2 | 1997 | 6800 | 4.1 | 7.6 |
 
-项目已在 `src/prediction_model/cli.py` 中提供测试脚本，并在 `pyproject.toml` 注册了 CLI 命令 `predict-test`，可直接执行批量预测：
+项目已在 `src/prediction_model/cmd/cli.py` 中提供测试脚本，并在 `pyproject.toml` 注册了 CLI 命令 `predict-test`，可直接执行批量预测：
 
 ```bash
 uv run predict-test
@@ -64,11 +64,13 @@ uv sync
 uv run fastapi dev src/prediction_model/main.py
 ```
 
-- **生产模式**（关闭重载，允许外部访问）：
+- **生产模式**（从 `.env` 读取 `PORT` 启动，关闭重载，允许外部访问）：
 
 ```bash
-uv run fastapi run src/prediction_model/main.py --host 0.0.0.0 --port 8000
+uv run serve
 ```
+
+> 服务默认监听 `0.0.0.0`，端口由 `.env` 中的 `PORT`（默认 `8000`）决定；也可通过环境变量 `HOST` 覆盖监听地址。
 
 ### 接口与文档
 

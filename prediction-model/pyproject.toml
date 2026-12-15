@@ -16,7 +16,8 @@ dependencies = [
 ]
 
 [project.scripts]
-predict-test = "prediction_model.cli:run_test_predictions"
+serve = "prediction_model.cmd.cli:serve"
+predict-test = "prediction_model.cmd.cli:run_test_predictions"
 
 [build-system]
 requires = ["uv_build>=0.12.5,<0.13.0"]
