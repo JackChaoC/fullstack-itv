@@ -18,7 +18,15 @@ from estimator_api.services.ml_client import (
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     http_client = httpx.AsyncClient(timeout=settings.ml_timeout_seconds)
-    history_store = HistoryStore(db_path=settings.db_path)
+    history_store = HistoryStore(
+        db_path=settings.db_path,
+        db_backend=settings.db_backend,
+        mysql_host=settings.mysql_host,
+        mysql_port=settings.mysql_port,
+        mysql_user=settings.mysql_user,
+        mysql_password=settings.mysql_password,
+        mysql_database=settings.mysql_database,
+    )
     history_store.init()
 
     app.state.http_client = http_client

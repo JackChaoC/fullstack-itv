@@ -61,7 +61,7 @@ docker compose down
   - `POST /predict` — 房价预测（支持单条对象或批量数组）
 
 ### 3. `estimator-api` — 房产估值计算器后端（Task 2 App 1，Python）
-- **技术栈**：Python 3.14、FastAPI、httpx、SQLite
+- **技术栈**：Python 3.14、FastAPI、httpx、PyMySQL（Docker Compose 下持久化至 MySQL，本地测试默认 SQLite）
 - **访问地址**：`http://localhost:3002`
 - **Swagger UI**：`http://localhost:3002/docs`
 - **核心 Endpoints**：

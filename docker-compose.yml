@@ -1,4 +1,24 @@
 services:
+  mysql:
+    image: mysql:8.0.45
+    container_name: portal-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_pass
+      - MYSQL_DATABASE=estimator_db
+      - MYSQL_USER=estimator
+      - MYSQL_PASSWORD=estimator_pass
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uestimator", "-pestimator_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
   prediction-model:
     build:
       context: ./prediction-model
@@ -28,9 +48,16 @@ services:
       - HOST=0.0.0.0
       - PORT=3002
       - ML_MODEL_URL=http://prediction-model:3003
-      - DB_PATH=/app/data/estimator.db
+      - DB_BACKEND=mysql
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=estimator
+      - MYSQL_PASSWORD=estimator_pass
+      - MYSQL_DATABASE=estimator_db
     depends_on:
       prediction-model:
+        condition: service_healthy
+      mysql:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3002/health')"]
@@ -81,3 +108,6 @@ services:
       market-analysis-api:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  mysql_data:
