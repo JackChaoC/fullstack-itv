@@ -107,3 +107,19 @@ docker run --rm -p 3003:3003 prediction-model:latest
 - **RMSE（均方根误差，越小越好，对大误差更敏感）**：
   $$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} \left( y_i - \hat{y}_i \right)^2}$$
 
+## 7. 模型选型与多重共线性说明（SGDRegressor vs Ridge）
+
+在当前 50 条房价数据集中，各特征之间存在极强的**多重共线性（Multicollinearity）**（例如 `year_built` 与 `square_footage`、`lot_size` 的相关系数高达 $0.988$，且各特征与 `price` 单独看均为强正相关，$r = 0.93 \sim 0.99$）。
+
+- **现象（`SGDRegressor` / 普通线性回归）**：当高度相关的特征同时参与无正则化（或迭代未完全收敛）的线性回归时，模型会将权重集中分配给某几个特征（如 `lot_size`），而把另一些特征（如 `year_built`）压成**负数**（如 `-8,024.10`）来做对冲微调，导致“建造年份越新反而扣钱”的反直觉系数。
+- **解决思路（岭回归 `Ridge` / L2 正则化）**：在统计学与机器学习中，解决多重共线性导致系数符号反常的标准做法是引入 L2 正则化（岭回归 `Ridge`），它会将高度相关的特征权重均匀、合理地分摊开。
+- **实测对比（`Ridge(alpha=10.0)`）**：在当前数据集上使用 `StandardScaler + Ridge(alpha=10.0)` 后，全部 7 个特征的标准化系数均变为正数，符号符合直觉：
+  - `square_footage`: `+9,822.92`
+  - `bedrooms`: `+8,271.59`
+  - `bathrooms`: `+11,526.05`
+  - `year_built`: `+6,765.82`
+  - `lot_size`: `+13,056.60`
+  - `distance_to_city_center`: `+15,811.30`
+  - `school_rating`: `+12,407.97`
+
+
