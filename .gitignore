@@ -23,6 +23,11 @@ out/
 target/
 .gradle/
 
+# SQLite / Data
+*.db
+*.sqlite
+*.sqlite3
+
 # OS / IDE
 .DS_Store
 .idea/

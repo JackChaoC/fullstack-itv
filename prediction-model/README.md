@@ -72,10 +72,38 @@ uv run prediction-model
 
 ### 接口与文档
 
-启动后可访问 Swagger UI：`${host}/docs`
+启动后可在浏览器访问 Swagger UI（不要直接访问 `0.0.0.0`）：
+- **Docker / 生产默认端口**：`http://localhost:3003/docs`（或 `http://127.0.0.1:3003/docs`）
+- **本地 `fastapi dev`**：`http://127.0.0.1:8000/docs`
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
 | `GET` | `/health` | 健康检查 |
 | `GET` | `/model-info` | 返回模型系数、截距及测试集评估指标（$R^2$、MAE、RMSE） |
 | `POST` | `/predict` | 房价预测，支持单条 JSON 对象或批量 JSON 数组 |
+
+## 5. 单独使用 Docker 镜像
+
+```bash
+cd prediction-model
+docker build -t prediction-model:latest .
+docker run --rm -p 3003:3003 prediction-model:latest
+```
+
+> 备注：
+> - 若构建过程中 `uv` 下载依赖卡住或超时，可开启 VPN 的 **TUN 模式**后重试。
+
+
+## 6. 评估指标说明（$R^2$、MAE & RMSE）
+
+设 $y_i$ 为真实房价、$\hat{y}_i$ 为预测房价、$\bar{y}$ 为真实房价均值、$n$ 为测试集样本数：
+
+- **$R^2$（决定系数，越接近 1 越好）**：
+  $$R^2 = 1 - \frac{\sum_{i=1}^{n} \left( y_i - \hat{y}_i \right)^2}{\sum_{i=1}^{n} \left( y_i - \bar{y} \right)^2}$$
+
+- **MAE（平均绝对误差，越小越好）**：
+  $$\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} \left| y_i - \hat{y}_i \right|$$
+
+- **RMSE（均方根误差，越小越好，对大误差更敏感）**：
+  $$\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} \left( y_i - \hat{y}_i \right)^2}$$
+

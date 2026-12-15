@@ -1,0 +1,23 @@
+[project]
+name = "estimator-api"
+version = "0.1.0"
+description = "Property Value Estimator API (App 1 backend) backed by the Housing Price Prediction Model"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.168.0",
+    "httpx>=0.28.1",
+    "python-dotenv>=1.0.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[project.scripts]
+estimator-api = "estimator_api.main:main"
+
+[build-system]
+requires = ["uv_build>=0.12.5,<0.13.0"]
+build-backend = "uv_build"
