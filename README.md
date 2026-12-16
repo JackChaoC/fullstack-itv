@@ -17,7 +17,7 @@ portal-web (Next.js App Router, :8000)
 
 ## 一键启动全部服务（Docker Compose）
 
-在仓库根目录执行一条命令即可构建并启动全部 4 个服务：
+在仓库根目录执行一条命令即可构建并启动全部 5 个服务（`mysql`、`prediction-model`、`estimator-api`、`market-analysis-api`、`portal-web`）：
 
 ```bash
 docker compose up --build
@@ -29,11 +29,27 @@ docker compose up --build
 docker compose up --build -d
 ```
 
-停止并清理容器：
+停止并清理容器（保留 MySQL 数据卷）：
 
 ```bash
 docker compose down
 ```
+
+### 数据库初始化说明（`docker/mysql/init.sql`）
+
+`docker-compose.yml` 将 `./docker/mysql/init.sql` 挂载到 MySQL 容器的 `/docker-entrypoint-initdb.d/init.sql:ro`，统一负责创建 `estimator_db`、`market_db` 两个数据库以及 `estimation_history`、`properties` 两张表（应用代码中不包含建表/migration 逻辑）。
+
+- **何时触发**：**仅在 MySQL 数据卷（`mysql_data`，即 `/var/lib/mysql`）为空、首次初始化时触发一次**。
+- **何时不会触发**：只要 `mysql_data` 卷已有数据，后续普通的 `docker compose restart`、`down` 后再 `up`、或重建 `portal-mysql` 容器都**不会**再次执行 `init.sql`。
+- **修改 `init.sql` 后如何重新生效**：
+  - 全新初始化（**会清空旧数据**）：
+    ```bash
+    docker compose down -v && docker compose up -d
+    ```
+  - 保留现有数据（手动补执行）：
+    ```bash
+    docker exec -i portal-mysql mysql -uroot -proot_pass < docker/mysql/init.sql
+    ```
 
 ---
 
@@ -61,7 +77,7 @@ docker compose down
   - `POST /predict` — 房价预测（支持单条对象或批量数组）
 
 ### 3. `estimator-api` — 房产估值计算器后端（Task 2 App 1，Python）
-- **技术栈**：Python 3.14、FastAPI、httpx、PyMySQL（Docker Compose 下持久化至 MySQL，本地测试默认 SQLite）
+- **技术栈**：Python 3.14、FastAPI、httpx、PyMySQL（持久化至 MySQL `estimator_db.estimation_history`）
 - **访问地址**：`http://localhost:3002`
 - **Swagger UI**：`http://localhost:3002/docs`
 - **核心 Endpoints**：
@@ -73,7 +89,7 @@ docker compose down
   - `DELETE /api/estimator/history` / `DELETE /api/estimator/history/{item_id}` — 清空或删除单条记录
 
 ### 4. `market-analysis-api` — 房产市场分析后端（Task 2 App 2，Java）
-- **技术栈**：Java 21、Spring Boot 3.4.4、Spring Cache
+- **技术栈**：Java 21、Spring Boot 3.4.4、Spring JDBC / MySQL（持久化至 `market_db.properties`）、Spring Cache
 - **访问地址**：`http://localhost:3001`
 - **核心 Endpoints**：
   - `GET /health` — 服务健康检查
