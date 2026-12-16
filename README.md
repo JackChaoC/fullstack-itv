@@ -35,6 +35,19 @@ docker compose up --build -d
 docker compose down
 ```
 
+彻底清理容器、数据卷（`-v`）及本地构建镜像：
+
+```bash
+# 仅删除本地 build 的镜像（保留 mysql:8.0.45 等基础镜像）
+docker compose down -v --rmi local
+
+# 删除全部服务关联镜像（含 mysql:8.0.45）
+docker compose down -v --rmi all
+
+# 可选：清理悬空镜像与构建缓存
+docker image prune -f && docker builder prune -f
+```
+
 ### 数据库初始化说明（`docker/mysql/init.sql`）
 
 `docker-compose.yml` 将 `./docker/mysql/init.sql` 挂载到 MySQL 容器的 `/docker-entrypoint-initdb.d/init.sql:ro`，统一负责创建 `estimator_db`、`market_db` 两个数据库以及 `estimation_history`、`properties` 两张表（应用代码中不包含建表/migration 逻辑）。
