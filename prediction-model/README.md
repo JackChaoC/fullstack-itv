@@ -31,9 +31,9 @@ PORT=8000
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 1250 | 2 | 1 | 1985 | 5200 | 3.2 | 7.1 | 185000 |
 
-## 3. 准备测试数据集 (`test.xlsx`) 与 CLI 批量测试脚本
+## 3. 测试数据集与 CLI 批量测试脚本
 
-将待预测的测试数据放置在 `src/prediction_model/statics/test.xlsx`（默认读取第一个 Sheet，无需 `id` 和 `price` 列）。
+测试数据直接放在 `src/prediction_model/statics/dataset.xlsx` 的第二个 Sheet（`Test Data For Prediction`，无需 `id` 和 `price` 列）。
 
 数据格式示例（展示 1 行示例）：
 

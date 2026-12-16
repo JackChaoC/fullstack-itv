@@ -5,21 +5,24 @@ import pandas as pd
 
 from prediction_model.schemas.predict import HouseFeatures
 from prediction_model.services.prediction import (
+    DEFAULT_DATASET_PATH,
     FEATURE_COLUMNS,
     PredictionService,
-    STATICS_DIR,
     load_or_train_model,
 )
 
-DEFAULT_TEST_PATH = STATICS_DIR / "test.xlsx"
+DEFAULT_TEST_SHEET = 1
 
 
-def run_test_predictions(test_path: Path | None = None) -> None:
-    target_test = test_path or DEFAULT_TEST_PATH
+def run_test_predictions(
+    test_path: Path | None = None,
+    sheet_name: str | int = DEFAULT_TEST_SHEET,
+) -> None:
+    target_test = test_path or DEFAULT_DATASET_PATH
     if not target_test.exists():
         print(
-            f"Error: Test file not found at '{target_test}'. "
-            "Please prepare src/prediction_model/statics/test.xlsx first.",
+            f"Error: Dataset file not found at '{target_test}'. "
+            "Please prepare src/prediction_model/statics/dataset.xlsx first.",
             file=sys.stderr,
         )
         sys.exit(1)
@@ -30,7 +33,7 @@ def run_test_predictions(test_path: Path | None = None) -> None:
         print(f"Error: {exc}", file=sys.stderr)
         sys.exit(1)
 
-    df = pd.read_excel(io=target_test, sheet_name=0)
+    df = pd.read_excel(io=target_test, sheet_name=sheet_name)
     missing_cols = [col for col in FEATURE_COLUMNS if col not in df.columns]
     if missing_cols:
         print(
