@@ -3,12 +3,35 @@ from fastapi.testclient import TestClient
 
 from estimator_api.dependencies.dependencies import get_history_repo, get_ml_client
 from estimator_api.main import create_app
-from estimator_api.schemas.estimator import HouseFeatures
-from estimator_api.services.history_store import HistoryStore
+from estimator_api.schemas.estimator import EstimateResponse, HouseFeatures
 from estimator_api.services.ml_client import (
     MLServiceBadResponseError,
     MLServiceUnavailableError,
 )
+
+
+class InMemoryHistoryStore:
+    def __init__(self) -> None:
+        self._items: list[EstimateResponse] = []
+
+    def save(self, item: EstimateResponse) -> EstimateResponse:
+        self._items.insert(0, item)
+        return item
+
+    def list_all(self) -> list[EstimateResponse]:
+        return list(self._items)
+
+    def delete_by_id(self, item_id: str) -> bool:
+        for idx, item in enumerate(self._items):
+            if item.id == item_id:
+                del self._items[idx]
+                return True
+        return False
+
+    def clear_all(self) -> int:
+        count = len(self._items)
+        self._items.clear()
+        return count
 
 
 class FakeMLClient:
@@ -65,11 +88,10 @@ class FakeMLClient:
 
 
 @pytest.fixture()
-def client(tmp_path):
+def client():
     app = create_app()
     fake_ml = FakeMLClient()
-    test_store = HistoryStore(db_path=str(tmp_path / "test_history.db"))
-    test_store.init()
+    test_store = InMemoryHistoryStore()
 
     app.dependency_overrides[get_ml_client] = lambda: fake_ml
     app.dependency_overrides[get_history_repo] = lambda: test_store
@@ -79,7 +101,6 @@ def client(tmp_path):
             yield test_client, fake_ml, test_store
     finally:
         app.dependency_overrides.clear()
-        test_store.close()
 
 
 def _sample_features(**overrides) -> dict:
