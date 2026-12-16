@@ -5,10 +5,19 @@ Java 21 + Spring Boot 3.4.4 backend for housing market analysis, dataset filteri
 ## Stack
 
 - **Java**: 21 (Temurin)
-- **Framework**: Spring Boot 3.4.4 (`web`, `validation`, `cache`, `actuator`)
+- **Framework**: Spring Boot 3.4.4 (`web`, `validation`, `jdbc`, `cache`, `actuator`)
+- **Database**: MySQL (`market_db.properties` via `mysql-connector-j`)
 - **Cache**: Caffeine (`properties`, `marketSummary` caches with `recordStats`)
 - **HTTP Client**: Spring `RestClient`
 - **Build**: Maven (`pom.xml`) + Multi-stage Docker build
+
+## Database & Dataset Initialization
+
+- **Schema (DDL)**: Managed externally by `docker/mysql/init.sql` (`market_db.properties`), not by application code.
+- **Seed Timing (`housing_dataset.csv`)**: Triggered once on Spring Boot startup via `DatasetLoaderService#initDatabase()` (`@PostConstruct`):
+  1. Queries `SELECT COUNT(*) FROM properties`.
+  2. If the table is empty (`0` rows), reads `classpath:data/housing_dataset.csv` and batch-inserts the 50 housing records into `market_db.properties`.
+  3. If the table already contains rows (`> 0`), skips seeding (`skipping seed`) so existing data is never duplicated or overwritten across restarts.
 
 ## Configuration
 
@@ -18,9 +27,12 @@ Copy `example.env` to `.env` if needed:
 PORT=3001
 ML_MODEL_URL=http://localhost:3003
 CORS_ALLOWED_ORIGINS=*
+SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/market_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+SPRING_DATASOURCE_USERNAME=estimator
+SPRING_DATASOURCE_PASSWORD=estimator_pass
 ```
 
-Inside Docker Compose, `ML_MODEL_URL` defaults to `http://prediction-model:3003`.
+Inside Docker Compose, `ML_MODEL_URL` defaults to `http://prediction-model:3003` and `SPRING_DATASOURCE_URL` points to `mysql:3306/market_db`.
 
 ## Endpoints
 
