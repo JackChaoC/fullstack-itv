@@ -487,7 +487,7 @@ export function EstimatorWorkspace({
       </div>
 
       {/* Main Grid: Form + Active Result */}
-      <div className="grid gap-8 lg:grid-cols-12">
+      <div className="grid items-start gap-8 lg:grid-cols-12">
         {/* Form Card */}
         <section
           aria-labelledby="estimator-form-heading"
