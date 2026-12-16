@@ -22,20 +22,6 @@ public class DatasetLoaderService {
 
     private static final Logger log = LoggerFactory.getLogger(DatasetLoaderService.class);
 
-    private static final String CREATE_TABLE_SQL = """
-            CREATE TABLE IF NOT EXISTS properties (
-                id INT PRIMARY KEY,
-                square_footage DOUBLE NOT NULL,
-                bedrooms INT NOT NULL,
-                bathrooms DOUBLE NOT NULL,
-                year_built INT NOT NULL,
-                lot_size DOUBLE NOT NULL,
-                distance_to_city_center DOUBLE NOT NULL,
-                school_rating DOUBLE NOT NULL,
-                price DOUBLE NOT NULL
-            )
-            """;
-
     private final JdbcTemplate jdbcTemplate;
     private final ResourceLoader resourceLoader;
     private final AppProperties appProperties;
@@ -52,8 +38,6 @@ public class DatasetLoaderService {
 
     @PostConstruct
     public void initDatabase() {
-        jdbcTemplate.execute(CREATE_TABLE_SQL);
-
         Integer existingCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM properties", Integer.class);
         if (existingCount != null && existingCount > 0) {
             log.info("MySQL market_db.properties already contains {} records; skipping seed", existingCount);

@@ -6,24 +6,6 @@ from pymysql.cursors import DictCursor
 
 from estimator_api.schemas.estimator import EstimateResponse, HouseFeatures
 
-MYSQL_CREATE_TABLE = """
-CREATE TABLE IF NOT EXISTS estimation_history (
-    seq BIGINT AUTO_INCREMENT PRIMARY KEY,
-    id VARCHAR(64) NOT NULL UNIQUE,
-    property_name VARCHAR(255) NULL,
-    square_footage DOUBLE NOT NULL,
-    bedrooms INT NOT NULL,
-    bathrooms DOUBLE NOT NULL,
-    year_built INT NOT NULL,
-    lot_size DOUBLE NOT NULL,
-    distance_to_city_center DOUBLE NOT NULL,
-    school_rating DOUBLE NOT NULL,
-    predicted_price DOUBLE NOT NULL,
-    price_per_sqft DOUBLE NOT NULL,
-    created_at VARCHAR(64) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-"""
-
 
 class HistoryStore:
     def __init__(
@@ -56,7 +38,7 @@ class HistoryStore:
                 conn = self._mysql_connect()
                 try:
                     with conn.cursor() as cur:
-                        cur.execute(MYSQL_CREATE_TABLE)
+                        cur.execute("SELECT 1")
                     conn.commit()
                 finally:
                     conn.close()
