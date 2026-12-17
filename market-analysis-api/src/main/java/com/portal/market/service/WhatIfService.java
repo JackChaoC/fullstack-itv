@@ -1,11 +1,11 @@
 package com.portal.market.service;
 
 import com.portal.market.exception.UpstreamServiceException;
-import com.portal.market.model.BatchPredictionResponse;
+import com.portal.market.model.BatchPredictionDto;
 import com.portal.market.model.HouseFeaturesDto;
-import com.portal.market.model.WhatIfRequest;
-import com.portal.market.model.WhatIfResponse;
-import com.portal.market.model.WhatIfResponse.ScenarioResult;
+import com.portal.market.model.WhatIfRequestDto;
+import com.portal.market.model.WhatIfResponseDto;
+import com.portal.market.model.WhatIfResponseDto.ScenarioResult;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -25,7 +25,7 @@ public class WhatIfService {
         this.mlModelRestClient = mlModelRestClient;
     }
 
-    public WhatIfResponse analyze(WhatIfRequest request) {
+    public WhatIfResponseDto analyze(WhatIfRequestDto request) {
         HouseFeaturesDto base = request.baseProperty();
         List<HouseFeaturesDto> batchPayload = new ArrayList<>(1 + request.scenarios().size());
         batchPayload.add(base);
@@ -35,14 +35,14 @@ public class WhatIfService {
                 .toList();
         batchPayload.addAll(scenarioFeatures);
 
-        BatchPredictionResponse response;
+        BatchPredictionDto response;
         try {
             response = mlModelRestClient.post()
                     .uri("/predict")
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(batchPayload)
                     .retrieve()
-                    .body(BatchPredictionResponse.class);
+                    .body(BatchPredictionDto.class);
         } catch (RestClientException ex) {
             throw new UpstreamServiceException("Failed to call ML prediction model service", ex);
         }
@@ -65,7 +65,7 @@ public class WhatIfService {
             results.add(new ScenarioResult(label, features, predicted, delta, pctDelta));
         }
 
-        return new WhatIfResponse(base, basePrice, results);
+        return new WhatIfResponseDto(base, basePrice, results);
     }
 
     private double round2(double value) {

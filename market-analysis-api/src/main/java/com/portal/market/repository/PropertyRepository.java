@@ -3,10 +3,10 @@ package com.portal.market.repository;
 import com.portal.market.entity.PropertyEntity;
 import com.portal.market.exception.BadRequestException;
 import com.portal.market.mapper.PropertyMapper;
-import com.portal.market.model.MarketSummaryResponse;
-import com.portal.market.model.MarketSummaryResponse.SegmentStat;
-import com.portal.market.model.PropertyFilter;
-import com.portal.market.model.PropertyRecord;
+import com.portal.market.model.MarketSummaryResponseDto;
+import com.portal.market.model.MarketSummaryResponseDto.SegmentStat;
+import com.portal.market.model.PropertyFilterRequestDto;
+import com.portal.market.model.PropertyResponseDto;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
@@ -34,7 +34,7 @@ public class PropertyRepository {
         return propertyMapper.countAll();
     }
 
-    public void saveAll(List<PropertyRecord> records) {
+    public void saveAll(List<PropertyResponseDto> records) {
         if (records == null || records.isEmpty()) {
             return;
         }
@@ -44,7 +44,7 @@ public class PropertyRepository {
         propertyMapper.batchInsert(entities);
     }
 
-    public List<PropertyRecord> findProperties(PropertyFilter filter) {
+    public List<PropertyResponseDto> findProperties(PropertyFilterRequestDto filter) {
         String orderByColumn = resolveOrderByColumn(filter.normalizedSortBy());
         String orderDirection = "desc".equalsIgnoreCase(filter.normalizedSortDir()) ? "DESC" : "ASC";
         Integer limit = filter.size();
@@ -58,11 +58,11 @@ public class PropertyRepository {
                 .toList();
     }
 
-    public MarketSummaryResponse aggregateProperties(PropertyFilter filter) {
+    public MarketSummaryResponseDto aggregateProperties(PropertyFilterRequestDto filter) {
         Map<String, Object> stats = propertyMapper.selectSummaryStats(filter);
         int totalCount = stats == null ? 0 : toInt(stats.get("totalCount"));
         if (totalCount == 0) {
-            return new MarketSummaryResponse(
+            return new MarketSummaryResponseDto(
                     0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
                     Map.of(), List.of(), List.of()
             );
@@ -89,7 +89,7 @@ public class PropertyRepository {
                 .map(schoolMap::get)
                 .toList();
 
-        return new MarketSummaryResponse(
+        return new MarketSummaryResponseDto(
                 totalCount,
                 round2(toDouble(stats.get("avgPrice"))),
                 round2(medianPrice),
@@ -157,7 +157,7 @@ public class PropertyRepository {
         return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).doubleValue();
     }
 
-    private static PropertyEntity toEntity(PropertyRecord record) {
+    private static PropertyEntity toEntity(PropertyResponseDto record) {
         return new PropertyEntity(
                 record.id(),
                 record.squareFootage(),
@@ -171,8 +171,8 @@ public class PropertyRepository {
         );
     }
 
-    private static PropertyRecord toRecord(PropertyEntity entity) {
-        return new PropertyRecord(
+    private static PropertyResponseDto toRecord(PropertyEntity entity) {
+        return new PropertyResponseDto(
                 entity.getId(),
                 entity.getSquareFootage(),
                 entity.getBedrooms(),

@@ -1,6 +1,6 @@
 package com.portal.market.model;
 
-public record PropertyRecord(
+public record PropertyResponseDto(
         int id,
         double squareFootage,
         int bedrooms,

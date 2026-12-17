@@ -2,8 +2,8 @@ package com.portal.market.service;
 
 import com.portal.market.config.CacheConfig;
 import com.portal.market.exception.BadRequestException;
-import com.portal.market.model.PropertyFilter;
-import com.portal.market.model.PropertyRecord;
+import com.portal.market.model.PropertyFilterRequestDto;
+import com.portal.market.model.PropertyResponseDto;
 import com.portal.market.repository.PropertyRepository;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
@@ -26,16 +26,16 @@ public class PropertyService {
     }
 
     @Cacheable(value = CacheConfig.PROPERTIES_CACHE, key = "#filter.toString()")
-    public List<PropertyRecord> getFilteredProperties(PropertyFilter filter) {
+    public List<PropertyResponseDto> getFilteredProperties(PropertyFilterRequestDto filter) {
         validateFilterRanges(filter);
         return propertyRepository.findProperties(filter);
     }
 
-    public String exportCsv(PropertyFilter filter) {
-        List<PropertyRecord> rows = getFilteredProperties(filter);
+    public String exportCsv(PropertyFilterRequestDto filter) {
+        List<PropertyResponseDto> rows = getFilteredProperties(filter);
         StringBuilder sb = new StringBuilder();
         sb.append("id,square_footage,bedrooms,bathrooms,year_built,lot_size,distance_to_city_center,school_rating,price,price_per_sqft\n");
-        for (PropertyRecord p : rows) {
+        for (PropertyResponseDto p : rows) {
             sb.append(p.id()).append(',')
                     .append(formatNum(p.squareFootage())).append(',')
                     .append(p.bedrooms()).append(',')
@@ -51,7 +51,7 @@ public class PropertyService {
         return sb.toString();
     }
 
-    public void validateFilterRanges(PropertyFilter f) {
+    public void validateFilterRanges(PropertyFilterRequestDto f) {
         if (f.minPrice() != null && f.maxPrice() != null && f.minPrice() > f.maxPrice()) {
             throw new BadRequestException("minPrice cannot be greater than maxPrice");
         }

@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 
-public record PropertyFilter(
+public record PropertyFilterRequestDto(
         @DecimalMin(value = "0.0", message = "minPrice must be >= 0") Double minPrice,
         @DecimalMin(value = "0.0", message = "maxPrice must be >= 0") Double maxPrice,
         @Min(value = 0, message = "bedrooms must be >= 0") Integer bedrooms,
@@ -21,8 +21,8 @@ public record PropertyFilter(
         @Min(value = 0, message = "page must be >= 0") Integer page,
         @Min(value = 1, message = "size must be >= 1") Integer size
 ) {
-    public static PropertyFilter empty() {
-        return new PropertyFilter(null, null, null, null, null, null, null, null, null, null, null, null);
+    public static PropertyFilterRequestDto empty() {
+        return new PropertyFilterRequestDto(null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
     public String normalizedSortBy() {

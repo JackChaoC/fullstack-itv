@@ -1,6 +1,6 @@
 package com.portal.market.config;
 
-import com.portal.market.model.PropertyRecord;
+import com.portal.market.model.PropertyResponseDto;
 import com.portal.market.repository.PropertyRepository;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
@@ -43,18 +43,18 @@ public class DatasetInitializer {
             return;
         }
 
-        List<PropertyRecord> seedRecords = readSeedCsv();
+        List<PropertyResponseDto> seedRecords = readSeedCsv();
         propertyRepository.saveAll(seedRecords);
         log.info("Seeded {} housing records into MySQL market_db.properties", seedRecords.size());
     }
 
-    private List<PropertyRecord> readSeedCsv() {
+    private List<PropertyResponseDto> readSeedCsv() {
         String path = appProperties.dataset() != null && appProperties.dataset().path() != null
                 ? appProperties.dataset().path()
                 : "classpath:data/housing_dataset.csv";
 
         Resource resource = resourceLoader.getResource(path);
-        List<PropertyRecord> loaded = new ArrayList<>();
+        List<PropertyResponseDto> loaded = new ArrayList<>();
 
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8))) {
@@ -70,7 +70,7 @@ public class DatasetInitializer {
                 if (cols.length < 9) {
                     throw new IllegalStateException("Invalid CSV row (expected 9 columns): " + line);
                 }
-                loaded.add(new PropertyRecord(
+                loaded.add(new PropertyResponseDto(
                         Integer.parseInt(cols[0].trim()),
                         Double.parseDouble(cols[1].trim()),
                         Integer.parseInt(cols[2].trim()),

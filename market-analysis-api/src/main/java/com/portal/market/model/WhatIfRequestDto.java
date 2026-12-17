@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
 
 import java.util.List;
 
-public record WhatIfRequest(
+public record WhatIfRequestDto(
         @NotNull(message = "baseProperty is required")
         @Valid
         HouseFeaturesDto baseProperty,

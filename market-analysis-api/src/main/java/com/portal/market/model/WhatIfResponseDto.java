@@ -2,7 +2,7 @@ package com.portal.market.model;
 
 import java.util.List;
 
-public record WhatIfResponse(
+public record WhatIfResponseDto(
         HouseFeaturesDto baseProperty,
         double basePredictedPrice,
         List<ScenarioResult> scenarios

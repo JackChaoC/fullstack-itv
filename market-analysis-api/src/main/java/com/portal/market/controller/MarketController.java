@@ -2,11 +2,11 @@ package com.portal.market.controller;
 
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import com.portal.market.config.CacheConfig;
-import com.portal.market.model.MarketSummaryResponse;
-import com.portal.market.model.PropertyFilter;
-import com.portal.market.model.PropertyRecord;
-import com.portal.market.model.WhatIfRequest;
-import com.portal.market.model.WhatIfResponse;
+import com.portal.market.model.MarketSummaryResponseDto;
+import com.portal.market.model.PropertyFilterRequestDto;
+import com.portal.market.model.PropertyResponseDto;
+import com.portal.market.model.WhatIfRequestDto;
+import com.portal.market.model.WhatIfResponseDto;
 import com.portal.market.service.PropertyAggregation;
 import com.portal.market.service.PropertyService;
 import com.portal.market.service.WhatIfService;
@@ -52,31 +52,31 @@ public class MarketController {
     }
 
     @GetMapping("/properties")
-    public ResponseEntity<List<PropertyRecord>> getProperties(@Valid @ModelAttribute PropertyFilter filter) {
-        PropertyFilter effective = filter != null ? filter : PropertyFilter.empty();
-        List<PropertyRecord> properties = propertyService.getFilteredProperties(effective);
+    public ResponseEntity<List<PropertyResponseDto>> getProperties(@Valid @ModelAttribute PropertyFilterRequestDto filter) {
+        PropertyFilterRequestDto effective = filter != null ? filter : PropertyFilterRequestDto.empty();
+        List<PropertyResponseDto> properties = propertyService.getFilteredProperties(effective);
         return ResponseEntity.ok()
                 .headers(buildCacheHeaders(CacheConfig.PROPERTIES_CACHE))
                 .body(properties);
     }
 
     @GetMapping("/summary")
-    public ResponseEntity<MarketSummaryResponse> getSummary(@Valid @ModelAttribute PropertyFilter filter) {
-        PropertyFilter effective = filter != null ? filter : PropertyFilter.empty();
-        MarketSummaryResponse summary = propertyAggregation.getMarketSummary(effective);
+    public ResponseEntity<MarketSummaryResponseDto> getSummary(@Valid @ModelAttribute PropertyFilterRequestDto filter) {
+        PropertyFilterRequestDto effective = filter != null ? filter : PropertyFilterRequestDto.empty();
+        MarketSummaryResponseDto summary = propertyAggregation.getMarketSummary(effective);
         return ResponseEntity.ok()
                 .headers(buildCacheHeaders(CacheConfig.MARKET_SUMMARY_CACHE))
                 .body(summary);
     }
 
     @PostMapping("/what-if")
-    public ResponseEntity<WhatIfResponse> runWhatIf(@Valid @RequestBody WhatIfRequest request) {
+    public ResponseEntity<WhatIfResponseDto> runWhatIf(@Valid @RequestBody WhatIfRequestDto request) {
         return ResponseEntity.ok(whatIfService.analyze(request));
     }
 
     @GetMapping(value = "/export/csv", produces = "text/csv")
-    public ResponseEntity<String> exportCsv(@Valid @ModelAttribute PropertyFilter filter) {
-        PropertyFilter effective = filter != null ? filter : PropertyFilter.empty();
+    public ResponseEntity<String> exportCsv(@Valid @ModelAttribute PropertyFilterRequestDto filter) {
+        PropertyFilterRequestDto effective = filter != null ? filter : PropertyFilterRequestDto.empty();
         String csv = propertyService.exportCsv(effective);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"housing_market_export.csv\"")

@@ -3,7 +3,7 @@ package com.portal.market.model;
 import java.util.List;
 import java.util.Map;
 
-public record MarketSummaryResponse(
+public record MarketSummaryResponseDto(
         int totalCount,
         double avgPrice,
         double medianPrice,

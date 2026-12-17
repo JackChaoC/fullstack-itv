@@ -2,7 +2,7 @@ package com.portal.market;
 
 import com.portal.market.entity.PropertyEntity;
 import com.portal.market.mapper.PropertyMapper;
-import com.portal.market.model.PropertyFilter;
+import com.portal.market.model.PropertyFilterRequestDto;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -79,7 +79,7 @@ class MarketControllerTest {
         when(propertyMapper.countAll()).thenReturn(entities.size());
 
         when(propertyMapper.selectByFilter(any(), any(), any(), any(), any())).thenAnswer(inv -> {
-            PropertyFilter f = inv.getArgument(0);
+            PropertyFilterRequestDto f = inv.getArgument(0);
             String col = inv.getArgument(1);
             String dir = inv.getArgument(2);
             Integer limit = inv.getArgument(3);
