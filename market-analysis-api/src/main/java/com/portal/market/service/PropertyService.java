@@ -13,11 +13,11 @@ import java.math.RoundingMode;
 import java.util.List;
 
 @Service
-public class PropertyListService {
+public class PropertyService {
 
     private final PropertyRepository propertyRepository;
 
-    public PropertyListService(PropertyRepository propertyRepository) {
+    public PropertyService(PropertyRepository propertyRepository) {
         this.propertyRepository = propertyRepository;
     }
 

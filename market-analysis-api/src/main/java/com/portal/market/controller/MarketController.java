@@ -8,7 +8,7 @@ import com.portal.market.model.PropertyRecord;
 import com.portal.market.model.WhatIfRequest;
 import com.portal.market.model.WhatIfResponse;
 import com.portal.market.service.PropertyAggregation;
-import com.portal.market.service.PropertyListService;
+import com.portal.market.service.PropertyService;
 import com.portal.market.service.WhatIfService;
 import jakarta.validation.Valid;
 import org.springframework.cache.Cache;
@@ -34,18 +34,18 @@ import java.util.Map;
 @Validated
 public class MarketController {
 
-    private final PropertyListService propertyListService;
+    private final PropertyService propertyService;
     private final PropertyAggregation propertyAggregation;
     private final WhatIfService whatIfService;
     private final CacheManager cacheManager;
 
     public MarketController(
-            PropertyListService propertyListService,
+            PropertyService propertyService,
             PropertyAggregation propertyAggregation,
             WhatIfService whatIfService,
             CacheManager cacheManager
     ) {
-        this.propertyListService = propertyListService;
+        this.propertyService = propertyService;
         this.propertyAggregation = propertyAggregation;
         this.whatIfService = whatIfService;
         this.cacheManager = cacheManager;
@@ -54,7 +54,7 @@ public class MarketController {
     @GetMapping("/properties")
     public ResponseEntity<List<PropertyRecord>> getProperties(@Valid @ModelAttribute PropertyFilter filter) {
         PropertyFilter effective = filter != null ? filter : PropertyFilter.empty();
-        List<PropertyRecord> properties = propertyListService.getFilteredProperties(effective);
+        List<PropertyRecord> properties = propertyService.getFilteredProperties(effective);
         return ResponseEntity.ok()
                 .headers(buildCacheHeaders(CacheConfig.PROPERTIES_CACHE))
                 .body(properties);
@@ -77,7 +77,7 @@ public class MarketController {
     @GetMapping(value = "/export/csv", produces = "text/csv")
     public ResponseEntity<String> exportCsv(@Valid @ModelAttribute PropertyFilter filter) {
         PropertyFilter effective = filter != null ? filter : PropertyFilter.empty();
-        String csv = propertyListService.exportCsv(effective);
+        String csv = propertyService.exportCsv(effective);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"housing_market_export.csv\"")
                 .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))

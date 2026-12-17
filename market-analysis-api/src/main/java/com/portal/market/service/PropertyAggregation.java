@@ -10,20 +10,20 @@ import org.springframework.stereotype.Service;
 @Service
 public class PropertyAggregation {
 
-    private final PropertyListService propertyListService;
+    private final PropertyService propertyService;
     private final PropertyRepository propertyRepository;
 
     public PropertyAggregation(
-            PropertyListService propertyListService,
+            PropertyService propertyService,
             PropertyRepository propertyRepository
     ) {
-        this.propertyListService = propertyListService;
+        this.propertyService = propertyService;
         this.propertyRepository = propertyRepository;
     }
 
     @Cacheable(value = CacheConfig.MARKET_SUMMARY_CACHE, key = "#filter.toString()")
     public MarketSummaryResponse getMarketSummary(PropertyFilter filter) {
-        propertyListService.validateFilterRanges(filter);
+        propertyService.validateFilterRanges(filter);
         return propertyRepository.aggregateProperties(filter);
     }
 }

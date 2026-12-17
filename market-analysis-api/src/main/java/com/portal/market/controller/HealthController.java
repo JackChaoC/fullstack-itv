@@ -1,6 +1,6 @@
 package com.portal.market.controller;
 
-import com.portal.market.service.PropertyListService;
+import com.portal.market.service.PropertyService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,10 +11,10 @@ import java.util.Map;
 @RestController
 public class HealthController {
 
-    private final PropertyListService propertyListService;
+    private final PropertyService propertyService;
 
-    public HealthController(PropertyListService propertyListService) {
-        this.propertyListService = propertyListService;
+    public HealthController(PropertyService propertyService) {
+        this.propertyService = propertyService;
     }
 
     @GetMapping("/health")
@@ -22,7 +22,7 @@ public class HealthController {
         return ResponseEntity.ok(Map.of(
                 "status", "UP",
                 "service", "market-analysis-api",
-                "datasetRecords", propertyListService.countAll(),
+                "datasetRecords", propertyService.countAll(),
                 "timestamp", Instant.now().toString()
         ));
     }
