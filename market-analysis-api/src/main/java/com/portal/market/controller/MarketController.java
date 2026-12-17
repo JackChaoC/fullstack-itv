@@ -70,8 +70,8 @@ public class MarketController {
     }
 
     @PostMapping("/what-if")
-    public ResponseEntity<WhatIfResponseDto> runWhatIf(@Valid @RequestBody WhatIfRequestDto request) {
-        return ResponseEntity.ok(whatIfService.analyze(request));
+    public WhatIfResponseDto runWhatIf(@Valid @RequestBody WhatIfRequestDto request) {
+        return whatIfService.analyze(request);
     }
 
     @GetMapping(value = "/export/csv", produces = "text/csv")
@@ -85,7 +85,7 @@ public class MarketController {
     }
 
     @GetMapping("/cache/stats")
-    public ResponseEntity<Map<String, Object>> getCacheStats() {
+    public Map<String, Object> getCacheStats() {
         Map<String, Object> statsMap = new LinkedHashMap<>();
         for (String name : cacheManager.getCacheNames()) {
             Cache cache = cacheManager.getCache(name);
@@ -99,7 +99,7 @@ public class MarketController {
                 ));
             }
         }
-        return ResponseEntity.ok(statsMap);
+        return statsMap;
     }
 
     private HttpHeaders buildCacheHeaders(String cacheName) {
