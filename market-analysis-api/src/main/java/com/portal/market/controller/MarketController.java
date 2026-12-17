@@ -7,7 +7,8 @@ import com.portal.market.model.PropertyFilter;
 import com.portal.market.model.PropertyRecord;
 import com.portal.market.model.WhatIfRequest;
 import com.portal.market.model.WhatIfResponse;
-import com.portal.market.service.MarketAnalysisService;
+import com.portal.market.service.PropertyAggregation;
+import com.portal.market.service.PropertyListService;
 import com.portal.market.service.WhatIfService;
 import jakarta.validation.Valid;
 import org.springframework.cache.Cache;
@@ -33,16 +34,19 @@ import java.util.Map;
 @Validated
 public class MarketController {
 
-    private final MarketAnalysisService marketAnalysisService;
+    private final PropertyListService propertyListService;
+    private final PropertyAggregation propertyAggregation;
     private final WhatIfService whatIfService;
     private final CacheManager cacheManager;
 
     public MarketController(
-            MarketAnalysisService marketAnalysisService,
+            PropertyListService propertyListService,
+            PropertyAggregation propertyAggregation,
             WhatIfService whatIfService,
             CacheManager cacheManager
     ) {
-        this.marketAnalysisService = marketAnalysisService;
+        this.propertyListService = propertyListService;
+        this.propertyAggregation = propertyAggregation;
         this.whatIfService = whatIfService;
         this.cacheManager = cacheManager;
     }
@@ -50,7 +54,7 @@ public class MarketController {
     @GetMapping("/properties")
     public ResponseEntity<List<PropertyRecord>> getProperties(@Valid @ModelAttribute PropertyFilter filter) {
         PropertyFilter effective = filter != null ? filter : PropertyFilter.empty();
-        List<PropertyRecord> properties = marketAnalysisService.getFilteredProperties(effective);
+        List<PropertyRecord> properties = propertyListService.getFilteredProperties(effective);
         return ResponseEntity.ok()
                 .headers(buildCacheHeaders(CacheConfig.PROPERTIES_CACHE))
                 .body(properties);
@@ -59,7 +63,7 @@ public class MarketController {
     @GetMapping("/summary")
     public ResponseEntity<MarketSummaryResponse> getSummary(@Valid @ModelAttribute PropertyFilter filter) {
         PropertyFilter effective = filter != null ? filter : PropertyFilter.empty();
-        MarketSummaryResponse summary = marketAnalysisService.getMarketSummary(effective);
+        MarketSummaryResponse summary = propertyAggregation.getMarketSummary(effective);
         return ResponseEntity.ok()
                 .headers(buildCacheHeaders(CacheConfig.MARKET_SUMMARY_CACHE))
                 .body(summary);
@@ -73,7 +77,7 @@ public class MarketController {
     @GetMapping(value = "/export/csv", produces = "text/csv")
     public ResponseEntity<String> exportCsv(@Valid @ModelAttribute PropertyFilter filter) {
         PropertyFilter effective = filter != null ? filter : PropertyFilter.empty();
-        String csv = marketAnalysisService.exportCsv(effective);
+        String csv = propertyListService.exportCsv(effective);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"housing_market_export.csv\"")
                 .contentType(MediaType.parseMediaType("text/csv; charset=UTF-8"))

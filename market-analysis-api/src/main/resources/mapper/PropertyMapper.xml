@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.portal.market.mapper.PropertyMapper">
+
+    <resultMap id="PropertyEntityMap" type="com.portal.market.entity.PropertyEntity">
+        <id property="id" column="id"/>
+        <result property="squareFootage" column="square_footage"/>
+        <result property="bedrooms" column="bedrooms"/>
+        <result property="bathrooms" column="bathrooms"/>
+        <result property="yearBuilt" column="year_built"/>
+        <result property="lotSize" column="lot_size"/>
+        <result property="distanceToCityCenter" column="distance_to_city_center"/>
+        <result property="schoolRating" column="school_rating"/>
+        <result property="price" column="price"/>
+    </resultMap>
+
+    <sql id="filterWhere">
+        <where>
+            <if test="filter != null">
+                <if test="filter.minPrice != null">
+                    AND price &gt;= #{filter.minPrice}
+                </if>
+                <if test="filter.maxPrice != null">
+                    AND price &lt;= #{filter.maxPrice}
+                </if>
+                <if test="filter.bedrooms != null">
+                    AND bedrooms = #{filter.bedrooms}
+                </if>
+                <if test="filter.minSqft != null">
+                    AND square_footage &gt;= #{filter.minSqft}
+                </if>
+                <if test="filter.maxSqft != null">
+                    AND square_footage &lt;= #{filter.maxSqft}
+                </if>
+                <if test="filter.minSchoolRating != null">
+                    AND school_rating &gt;= #{filter.minSchoolRating}
+                </if>
+                <if test="filter.minYearBuilt != null">
+                    AND year_built &gt;= #{filter.minYearBuilt}
+                </if>
+                <if test="filter.maxYearBuilt != null">
+                    AND year_built &lt;= #{filter.maxYearBuilt}
+                </if>
+            </if>
+        </where>
+    </sql>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM properties
+    </select>
+
+    <insert id="batchInsert">
+        INSERT INTO properties (
+            id, square_footage, bedrooms, bathrooms, year_built,
+            lot_size, distance_to_city_center, school_rating, price
+        ) VALUES
+        <foreach collection="records" item="item" separator=",">
+            (
+                #{item.id},
+                #{item.squareFootage},
+                #{item.bedrooms},
+                #{item.bathrooms},
+                #{item.yearBuilt},
+                #{item.lotSize},
+                #{item.distanceToCityCenter},
+                #{item.schoolRating},
+                #{item.price}
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectByFilter" resultMap="PropertyEntityMap">
+        SELECT id, square_footage, bedrooms, bathrooms, year_built,
+               lot_size, distance_to_city_center, school_rating, price
+        FROM properties
+        <include refid="filterWhere"/>
+        ORDER BY ${orderByColumn} ${orderDirection}
+        <if test="limit != null">
+            LIMIT #{limit}
+            <if test="offset != null">
+                OFFSET #{offset}
+            </if>
+        </if>
+    </select>
+
+    <select id="selectSummaryStats" resultType="map">
+        SELECT
+            COUNT(*) AS totalCount,
+            AVG(price) AS avgPrice,
+            MIN(price) AS minPrice,
+            MAX(price) AS maxPrice,
+            AVG(square_footage) AS avgSquareFootage,
+            AVG(price / square_footage) AS avgPricePerSqft,
+            AVG(school_rating) AS avgSchoolRating
+        FROM properties
+        <include refid="filterWhere"/>
+    </select>
+
+    <select id="selectBedroomDistribution" resultType="map">
+        SELECT bedrooms AS bedrooms, COUNT(*) AS cnt
+        FROM properties
+        <include refid="filterWhere"/>
+        GROUP BY bedrooms
+        ORDER BY bedrooms ASC
+    </select>
+
+    <select id="selectPriceByDecade" resultType="map">
+        SELECT
+            CONCAT(FLOOR(year_built / 10) * 10, 's') AS segment,
+            COUNT(*) AS cnt,
+            AVG(price) AS avgPrice,
+            MIN(price) AS minPrice,
+            MAX(price) AS maxPrice
+        FROM properties
+        <include refid="filterWhere"/>
+        GROUP BY segment
+        ORDER BY segment ASC
+    </select>
+
+    <select id="selectPriceBySchoolSegment" resultType="map">
+        SELECT
+            CASE
+                WHEN school_rating &gt;= 8.5 THEN 'Top (8.5+)'
+                WHEN school_rating &gt;= 7.5 THEN 'High (7.5-8.4)'
+                ELSE 'Standard (&lt;7.5)'
+            END AS segment,
+            COUNT(*) AS cnt,
+            AVG(price) AS avgPrice,
+            MIN(price) AS minPrice,
+            MAX(price) AS maxPrice
+        FROM properties
+        <include refid="filterWhere"/>
+        GROUP BY segment
+    </select>
+
+    <select id="selectSortedPrices" resultType="double">
+        SELECT price
+        FROM properties
+        <include refid="filterWhere"/>
+        ORDER BY price ASC
+    </select>
+
+</mapper>

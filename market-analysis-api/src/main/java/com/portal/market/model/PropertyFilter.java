@@ -17,10 +17,12 @@ public record PropertyFilter(
         @Min(value = 1800, message = "minYearBuilt must be >= 1800") Integer minYearBuilt,
         @Max(value = 2100, message = "maxYearBuilt must be <= 2100") Integer maxYearBuilt,
         String sortBy,
-        String sortDir
+        String sortDir,
+        @Min(value = 0, message = "page must be >= 0") Integer page,
+        @Min(value = 1, message = "size must be >= 1") Integer size
 ) {
     public static PropertyFilter empty() {
-        return new PropertyFilter(null, null, null, null, null, null, null, null, null, null);
+        return new PropertyFilter(null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
     public String normalizedSortBy() {

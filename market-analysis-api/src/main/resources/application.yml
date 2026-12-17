@@ -14,6 +14,12 @@ spring:
     caffeine:
       spec: maximumSize=500,expireAfterWrite=10m,recordStats
 
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.portal.market.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
 app:
   ml-model:
     url: ${ML_MODEL_URL:http://localhost:3003}
